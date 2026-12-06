@@ -3,17 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>~/johnson-0908 · 极客小站</title>
-    <meta
-      name="description"
-      content="Johnson (@johnson-0908) 的极客个人主页，坐标深圳。内含交互式终端、提交热力图贪吃蛇、程序员黄历、像素猫桌宠、命令打字测速与随手小工具。"
-    />
-    <meta name="theme-color" content="#070b12" />
-    <meta property="og:title" content="你好，我是 Johnson · 极客小站" />
-    <meta property="og:description" content="坐标深圳，平时写全栈 Web、桌面小工具，也折腾 AI。进来玩玩终端和贪吃蛇吧。" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://johnson-0908.github.io/" />
-    <meta property="og:image" content="https://johnson-0908.github.io/og-preview.svg" />
+    <title>johnson-0908</title>
+    <meta name="description" content="Johnson (@johnson-0908) · 深圳 · 全栈 / 桌面 / AI" />
+    <meta name="theme-color" content="#070a10" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./styles.css" />
     <script>
@@ -27,68 +19,43 @@
   </head>
   <body>
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
-    <div class="bg-glow" aria-hidden="true"></div>
-    <div class="crt-overlay" aria-hidden="true"></div>
+    <div class="crt" aria-hidden="true"></div>
 
-    <!-- 顶部极客导航 -->
     <header class="site-header">
       <div class="container nav-inner">
-        <a href="#top" class="brand" aria-label="回到顶部">
-          <span class="brand-prefix">➜</span>
-          <span>~/johnson-0908</span>
-          <span class="brand-cur" aria-hidden="true"></span>
+        <a href="#top" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>johnson-0908</span>
         </a>
 
-        <nav class="nav-links" aria-label="页面导航">
+        <nav class="nav-links" aria-label="导航">
           <a href="#top">终端</a>
-          <a href="#widgets">小组件</a>
+          <a href="#widgets">组件</a>
           <a href="#stack">技术栈</a>
-          <a href="#contact">联系我</a>
         </nav>
 
         <div class="nav-tools">
-          <button id="cmd-open-btn" class="tool-btn" type="button" title="打开命令面板（Ctrl+K 或 /）">
-            <span>⌘ 命令</span>
-            <kbd class="kbd">/</kbd>
-          </button>
-          <button id="rain-toggle" class="tool-btn" type="button" title="开关黑客帝国代码雨（快捷键 M）">
-            <span>代码雨</span>
-          </button>
-          <button id="theme-toggle" class="tool-btn" type="button" title="循环切换配色（快捷键 T）">
-            <span id="theme-label">暗夜青</span>
-          </button>
+          <button id="cmd-open-btn" class="tool-btn" type="button" title="Ctrl+K">⌘K</button>
+          <button id="rain-toggle" class="tool-btn" type="button" title="M">矩阵</button>
+          <button id="theme-toggle" class="tool-btn" type="button" title="T"><span id="theme-label">暗青</span></button>
         </div>
       </div>
     </header>
 
     <main id="top">
-      <!-- 首屏：左侧简介 + 右侧可输入命令终端 -->
+      <!-- 首屏 -->
       <section class="hero">
         <div class="container hero-grid">
           <div class="hero-left">
-            <div class="status-pill">
+            <div class="loc-row">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>深圳 · 在线</span>
-              <span class="mono" id="sz-clock">--:--:--</span>
+              <span>深圳</span>
+              <span id="sz-clock">--:--:--</span>
             </div>
 
-            <h1 class="hero-title">
-              你好，我是 <span id="scramble-name" class="scramble-name" title="鼠标移上来试试">Johnson</span>
-            </h1>
-
-            <p class="typing-line">
-              <span class="prefix">$</span>
-              <span id="typing-text">写写全栈 Web 项目</span>
-              <span class="caret" aria-hidden="true"></span>
-            </p>
-
-            <p class="hero-desc">
-              坐标深圳的普通全栈开发者（JiangYongSheng）。平时前后端都会写，也喜欢造点顺手的桌面小工具和 AI 玩法。右边终端可以直接敲命令，下面塞了几个能玩的小组件，随便逛。
-            </p>
-
-            <p class="hero-hint">
-              提示：按 <kbd class="kbd">Ctrl+K</kbd> 唤出命令面板 · <kbd class="kbd">T</kbd> 切配色 · <kbd class="kbd">M</kbd> 开代码雨
-            </p>
+            <h1 id="scramble-name" class="hero-title">Johnson</h1>
+            <p class="hero-sub">全栈 · 桌面 · AI</p>
+            <p class="hero-alias">JiangYongSheng / @johnson-0908</p>
 
             <div class="hero-actions">
               <a
@@ -100,49 +67,38 @@
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
                 </svg>
-                <span>GitHub 主页</span>
+                <span>GitHub</span>
               </a>
-              <button type="button" class="btn btn-secondary" data-copy-email>复制邮箱</button>
-              <button id="wave-btn" type="button" class="btn btn-secondary">
-                <span>打个招呼 👋</span>
-                <span id="wave-count" class="badge-num">0</span>
-              </button>
+              <button type="button" class="btn btn-secondary" data-copy-email>johnson@eoait.com</button>
             </div>
           </div>
 
-          <!-- 可交互伪终端 -->
-          <section class="terminal-card sheen-card" aria-label="交互式终端">
+          <!-- 交互终端 -->
+          <section class="terminal-card" aria-label="终端">
             <div class="win-bar">
               <div class="win-left">
-                <div class="dots" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></div>
-                <span class="win-title mono">johnson@shenzhen: ~ — zsh</span>
+                <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="win-title mono">johnson@shenzhen:~</span>
               </div>
-              <span class="mono" style="font-size: 10.5px; color: var(--text-dim);">输入 help 查看命令</span>
+              <span class="win-meta">zsh</span>
             </div>
 
             <div id="term-body" class="term-body" tabindex="0"></div>
 
             <div class="term-input-row">
-              <span class="term-prompt">➜ <span>~</span></span>
-              <input
-                id="term-input"
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="敲命令（支持 Tab 补全 / ↑↓ 历史）例如 help、fortune、coffee..."
-                aria-label="终端命令输入框"
-              />
+              <span class="t-p">➜</span>
+              <span class="t-d">~</span>
+              <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="help" aria-label="命令" />
             </div>
 
-            <div class="term-quick" aria-label="快捷命令">
+            <div class="term-quick">
               <button type="button" class="quick-cmd" data-cmd="help">help</button>
               <button type="button" class="quick-cmd" data-cmd="whoami">whoami</button>
               <button type="button" class="quick-cmd" data-cmd="skills">skills</button>
-              <button type="button" class="quick-cmd" data-cmd="now">now</button>
-              <button type="button" class="quick-cmd" data-cmd="fortune">fortune</button>
-              <button type="button" class="quick-cmd" data-cmd="coffee">coffee</button>
-              <button type="button" class="quick-cmd" data-cmd="matrix">matrix</button>
+              <button type="button" class="quick-cmd" data-cmd="stats">stats</button>
               <button type="button" class="quick-cmd" data-cmd="snake">snake</button>
+              <button type="button" class="quick-cmd" data-cmd="life">life</button>
+              <button type="button" class="quick-cmd" data-cmd="matrix">matrix</button>
               <button type="button" class="quick-cmd" data-cmd="theme">theme</button>
               <button type="button" class="quick-cmd" data-cmd="clear">clear</button>
             </div>
@@ -150,36 +106,30 @@
         </div>
       </section>
 
-      <!-- 趣味极客小组件箱 -->
+      <!-- 小组件 -->
       <section id="widgets" class="section">
         <div class="container">
-          <div class="section-head">
-            <h2 class="section-title"><code>./widgets</code> 趣味小组件</h2>
-            <span class="section-sub">都可以直接点、直接敲、直接玩</span>
-          </div>
-
           <div class="bento-grid">
-            <!-- 01: 提交热力图 × 可玩贪吃蛇 -->
-            <article class="widget-card span-3 sheen-card" id="snake-widget">
+            <!-- 01 热力图 / 贪吃蛇 -->
+            <article class="widget-card span-3" id="snake-widget">
               <div class="win-bar">
                 <div class="win-left">
-                  <span class="win-idx">[01]</span>
-                  <span class="win-title">真实提交热力图 × 贪吃蛇小游戏</span>
+                  <span class="win-idx">01</span>
+                  <span class="win-title">提交热力图</span>
                 </div>
                 <div class="win-actions">
                   <button type="button" class="mini-btn active" data-hm-mode="heatmap">热力图</button>
-                  <button type="button" class="mini-btn" data-hm-mode="snake">手动玩蛇 🐍</button>
-                  <button type="button" class="mini-btn" data-hm-mode="ai">AI 托管</button>
+                  <button type="button" class="mini-btn" data-hm-mode="snake">贪吃蛇</button>
+                  <button type="button" class="mini-btn" data-hm-mode="ai">自动</button>
                 </div>
               </div>
               <div class="widget-body">
-                <!-- 模式 A: 真实 53x7 提交热力图 -->
                 <div id="heatmap-stage" class="heatmap-stage">
                   <div class="heatmap-scroll">
-                    <div id="heatmap-grid" class="heatmap-grid" aria-label="近一年提交热力图"></div>
+                    <div id="heatmap-grid" class="heatmap-grid"></div>
                   </div>
-                  <div class="hm-footer">
-                    <span id="hm-tooltip" class="hm-tooltip-text">把鼠标移到任意小格子上，查看当天的提交次数 · 点右上角可以直接开玩贪吃蛇</span>
+                  <div class="hm-foot">
+                    <span id="hm-tooltip">190 次 · 65 天</span>
                     <div class="hm-legend" aria-hidden="true">
                       <span>少</span>
                       <i style="background: var(--lvl-0)"></i>
@@ -192,194 +142,141 @@
                   </div>
                 </div>
 
-                <!-- 模式 B/C: Canvas 贪吃蛇 -->
                 <div id="snake-stage" class="snake-stage">
                   <div class="snake-hud">
-                    <span>模式：<b id="snake-mode-label">手动</b> &nbsp;·&nbsp; 得分：<b id="snake-score">0</b> &nbsp;·&nbsp; 最高：<b id="snake-best">0</b></span>
-                    <span id="snake-status">吃掉发光绿色 Commit 格子！</span>
-                    <button id="snake-restart" type="button" class="mini-btn">重新开始</button>
-                  </div>
-                  <canvas id="snake-canvas" width="784" height="252"></canvas>
-                  <div class="snake-controls">
-                    <span>键盘支持 <kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> 或 <kbd class="kbd">W</kbd> <kbd class="kbd">A</kbd> <kbd class="kbd">S</kbd> <kbd class="kbd">D</kbd></span>
-                    <div class="dpad" aria-label="方向按钮">
-                      <button type="button" data-dir="left" aria-label="向左">←</button>
-                      <button type="button" data-dir="up" aria-label="向上">↑</button>
-                      <button type="button" data-dir="down" aria-label="向下">↓</button>
-                      <button type="button" data-dir="right" aria-label="向右">→</button>
+                    <span>得分 <b id="snake-score">0</b> &nbsp;/&nbsp; 最高 <b id="snake-best">0</b></span>
+                    <div style="display:inline-flex;gap:8px;align-items:center;">
+                      <div class="dpad">
+                        <button type="button" data-dir="left" aria-label="左">←</button>
+                        <button type="button" data-dir="up" aria-label="上">↑</button>
+                        <button type="button" data-dir="down" aria-label="下">↓</button>
+                        <button type="button" data-dir="right" aria-label="右">→</button>
+                      </div>
+                      <button id="snake-restart" type="button" class="mini-btn">重置</button>
                     </div>
                   </div>
+                  <canvas id="snake-canvas" width="784" height="252"></canvas>
                 </div>
               </div>
             </article>
 
-            <!-- 02: 今日程序员黄历 -->
-            <article class="widget-card sheen-card">
+            <!-- 02 康威生命游戏 -->
+            <article class="widget-card" id="life-widget">
               <div class="win-bar">
                 <div class="win-left">
-                  <span class="win-idx">[02]</span>
-                  <span class="win-title">程序员老黄历</span>
+                  <span class="win-idx">02</span>
+                  <span class="win-title">生命游戏</span>
+                </div>
+                <span id="life-meta" class="win-meta">0 · 0</span>
+              </div>
+              <div class="widget-body">
+                <canvas id="life-canvas" width="320" height="160" aria-label="生命游戏画布"></canvas>
+                <div class="life-bar">
+                  <div class="win-actions">
+                    <button id="life-toggle" type="button" class="mini-btn active">暂停</button>
+                    <button id="life-rand" type="button" class="mini-btn">随机</button>
+                    <button id="life-glider" type="button" class="mini-btn">滑翔机</button>
+                  </div>
+                  <button id="life-clear" type="button" class="mini-btn">清空</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- 03 番茄钟 -->
+            <article class="widget-card">
+              <div class="win-bar">
+                <div class="win-left">
+                  <span class="win-idx">03</span>
+                  <span class="win-title">番茄钟</span>
                 </div>
                 <div class="win-actions">
-                  <button id="fortune-reroll" type="button" class="mini-btn">换一签 🎲</button>
+                  <button type="button" class="mini-btn active" data-pomo="25">25m</button>
+                  <button type="button" class="mini-btn" data-pomo="5">5m</button>
+                  <button type="button" class="mini-btn" data-pomo="15">15m</button>
                 </div>
               </div>
               <div class="widget-body">
-                <div class="fortune-top">
-                  <span id="fortune-rank" class="fortune-rank">上上签</span>
-                  <span id="fortune-date" class="fortune-date">2026-12-06</span>
-                </div>
-                <div class="fortune-cols">
-                  <div class="fortune-box good">
-                    <h4>✓ 今日宜</h4>
-                    <ul id="fortune-good"></ul>
+                <div class="pomo-wrap">
+                  <div class="pomo-ring-box">
+                    <svg viewBox="0 0 120 120">
+                      <circle class="pomo-track" cx="60" cy="60" r="52" fill="none" stroke-width="5"></circle>
+                      <circle id="pomo-prog" class="pomo-prog" cx="60" cy="60" r="52" fill="none" stroke-width="5" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <span id="pomo-time" class="pomo-time">25:00</span>
                   </div>
-                  <div class="fortune-box bad">
-                    <h4>✕ 今日忌</h4>
-                    <ul id="fortune-bad"></ul>
+                  <div class="pomo-ctrl">
+                    <button id="pomo-start" type="button" class="mini-btn active">开始</button>
+                    <button id="pomo-reset" type="button" class="mini-btn">重置</button>
                   </div>
-                </div>
-                <div class="fortune-meta">
-                  <span class="fortune-pill">幸运语言：<b id="fortune-lang">Go</b></span>
-                  <span class="fortune-pill">推荐饮品：<b id="fortune-drink">冰美式</b></span>
                 </div>
               </div>
             </article>
 
-            <!-- 03: 像素敲代码小猫桌宠（眼睛跟随鼠标） -->
-            <article class="widget-card sheen-card">
+            <!-- 04 时间进度 -->
+            <article class="widget-card">
               <div class="win-bar">
                 <div class="win-left">
-                  <span class="win-idx">[03]</span>
-                  <span class="win-title">像素桌宠 · 摸鱼监视</span>
+                  <span class="win-idx">04</span>
+                  <span class="win-title">时间进度</span>
                 </div>
-                <div class="win-actions">
-                  <span class="mono" style="font-size: 11px; color: var(--amber);">☕ <span id="coffee-count">0</span></span>
-                </div>
-              </div>
-              <div class="widget-body">
-                <div id="pet-stage" class="pet-stage">
-                  <span id="pet-bubble" class="pet-bubble">眼睛会跟着你的鼠标转 👀</span>
-                  <svg class="pet-svg" viewBox="0 0 140 108" fill="none" aria-label="像素小猫桌宠">
-                    <text x="16" y="34" class="pet-code-float" fill="var(--accent)">01</text>
-                    <text x="108" y="30" class="pet-code-float" fill="var(--green)" style="animation-delay: 0.7s">{}</text>
-                    <text x="98" y="24" class="pet-zzz">Zzz</text>
-                    <!-- 耳朵 -->
-                    <rect x="40" y="16" width="14" height="14" rx="2.5" fill="var(--text-strong)"/>
-                    <rect x="43.5" y="20.5" width="7" height="7" rx="1" fill="var(--rose)"/>
-                    <rect x="86" y="16" width="14" height="14" rx="2.5" fill="var(--text-strong)"/>
-                    <rect x="89.5" y="20.5" width="7" height="7" rx="1" fill="var(--rose)"/>
-                    <!-- 头与身体 -->
-                    <rect x="38" y="26" width="64" height="46" rx="11" fill="var(--text-strong)"/>
-                    <rect x="34" y="64" width="72" height="24" rx="9" fill="var(--text-strong)"/>
-                    <!-- 眼眶与跟随鼠标的瞳孔 -->
-                    <rect x="51" y="40" width="11" height="11" rx="3" fill="var(--bg-input)" opacity="0.22"/>
-                    <rect x="78" y="40" width="11" height="11" rx="3" fill="var(--bg-input)" opacity="0.22"/>
-                    <g id="pet-pupils">
-                      <rect x="53.5" y="42.5" width="6" height="6" rx="2" fill="var(--bg)"/>
-                      <rect x="80.5" y="42.5" width="6" height="6" rx="2" fill="var(--bg)"/>
-                    </g>
-                    <!-- 摸鱼墨镜 -->
-                    <g class="pet-shades">
-                      <rect x="46" y="39" width="21" height="11" rx="2" fill="#0f172a"/>
-                      <rect x="73" y="39" width="21" height="11" rx="2" fill="#0f172a"/>
-                      <rect x="67" y="43" width="6" height="2.5" fill="#0f172a"/>
-                      <rect x="49" y="41" width="5" height="2" fill="#38bdf8" opacity="0.7"/>
-                      <rect x="76" y="41" width="5" height="2" fill="#38bdf8" opacity="0.7"/>
-                    </g>
-                    <!-- 鼻子与腮红 -->
-                    <rect x="66.5" y="52" width="7" height="4.5" rx="2" fill="var(--rose)"/>
-                    <rect x="44" y="53" width="7" height="3.5" rx="1.5" fill="var(--rose)" opacity="0.45"/>
-                    <rect x="89" y="53" width="7" height="3.5" rx="1.5" fill="var(--rose)" opacity="0.45"/>
-                    <!-- 敲键盘小爪子 -->
-                    <rect x="47" y="77" width="13" height="10" rx="4.5" fill="var(--text-muted)" class="pet-paw-l"/>
-                    <rect x="80" y="77" width="13" height="10" rx="4.5" fill="var(--text-muted)" class="pet-paw-r"/>
-                    <!-- 笔记本电脑 -->
-                    <rect x="28" y="86" width="84" height="12" rx="3.5" fill="var(--border-strong)"/>
-                    <rect x="59" y="90" width="22" height="3.5" rx="1.75" fill="var(--accent)"/>
-                    <line x1="12" y1="100" x2="128" y2="100" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </div>
-                <div class="pet-actions">
-                  <button id="pet-feed" type="button" class="mini-btn">喂杯咖啡 ☕</button>
-                  <button id="pet-sleep" type="button" class="mini-btn">切摸鱼模式</button>
-                </div>
-              </div>
-            </article>
-
-            <!-- 04: 实时时间进度 & GitHub 核心数字 -->
-            <article class="widget-card sheen-card">
-              <div class="win-bar">
-                <div class="win-left">
-                  <span class="win-idx">[04]</span>
-                  <span class="win-title">时间进度仪表</span>
-                </div>
-                <span id="weekend-badge" class="mono" style="font-size: 10.5px; color: var(--green);">计算中</span>
+                <span id="date-meta" class="win-meta"></span>
               </div>
               <div class="widget-body">
                 <div class="prog-list">
                   <div>
-                    <div class="prog-row-head"><span>今天已过</span><b id="p-day">0%</b></div>
+                    <div class="prog-head"><span>日</span><b id="p-day">0%</b></div>
                     <div class="prog-track"><div id="pb-day" class="prog-fill" style="--pf: var(--accent)"></div></div>
                   </div>
                   <div>
-                    <div class="prog-row-head"><span>本周已过</span><b id="p-week">0%</b></div>
+                    <div class="prog-head"><span>周</span><b id="p-week">0%</b></div>
                     <div class="prog-track"><div id="pb-week" class="prog-fill" style="--pf: var(--green)"></div></div>
                   </div>
                   <div>
-                    <div class="prog-row-head"><span>本月已过</span><b id="p-month">0%</b></div>
+                    <div class="prog-head"><span>月</span><b id="p-month">0%</b></div>
                     <div class="prog-track"><div id="pb-month" class="prog-fill" style="--pf: var(--accent-2)"></div></div>
                   </div>
                   <div>
-                    <div class="prog-row-head"><span>今年已过</span><b id="p-year">0%</b></div>
+                    <div class="prog-head"><span>年</span><b id="p-year">0%</b></div>
                     <div class="prog-track"><div id="pb-year" class="prog-fill" style="--pf: var(--purple)"></div></div>
                   </div>
                 </div>
-                <div class="mini-stats-4">
-                  <div><b id="stat-total">190</b><span>年提交</span></div>
-                  <div><b id="stat-rels">45</b><span>发布版</span></div>
-                  <div><b id="stat-repos">13</b><span>公开仓</span></div>
-                  <div><b id="stat-since">2024</b><span>加入年</span></div>
+                <div class="stats-row">
+                  <div><b id="stat-total">190</b><span>提交</span></div>
+                  <div><b id="stat-rels">45</b><span>发布</span></div>
+                  <div><b id="stat-repos">13</b><span>仓库</span></div>
+                  <div><b id="stat-since">2024</b><span>年份</span></div>
                 </div>
               </div>
             </article>
 
-            <!-- 05: 高频命令打字测速 -->
-            <article class="widget-card span-2 sheen-card">
+            <!-- 05 打字测速 -->
+            <article class="widget-card span-2">
               <div class="win-bar">
                 <div class="win-left">
-                  <span class="win-idx">[05]</span>
-                  <span class="win-title">极客命令打字测速</span>
+                  <span class="win-idx">05</span>
+                  <span class="win-title">打字测速</span>
                 </div>
-                <div class="win-actions">
-                  <button id="type-next" type="button" class="mini-btn">换一句 ↻</button>
-                </div>
+                <button id="type-next" type="button" class="mini-btn">换一句</button>
               </div>
               <div class="widget-body">
-                <div id="type-display" class="type-display" aria-label="目标命令"></div>
-                <input
-                  id="type-input"
-                  class="type-input"
-                  type="text"
-                  autocomplete="off"
-                  spellcheck="false"
-                  placeholder="照着上面这行命令开敲，自动开始计时..."
-                  aria-label="打字测速输入框"
-                />
-                <div class="type-stats">
-                  <div class="type-stat-box"><b id="type-wpm">0</b><span>速度 (WPM)</span></div>
-                  <div class="type-stat-box"><b id="type-acc">100%</b><span>准确率</span></div>
-                  <div class="type-stat-box"><b id="type-time">0.0s</b><span>用时</span></div>
+                <div id="type-display" class="type-display"></div>
+                <div class="type-bottom">
+                  <input id="type-input" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="..." aria-label="打字输入" />
+                  <div class="type-nums">
+                    <span><b id="type-wpm">0</b> WPM</span>
+                    <span><b id="type-acc">100%</b></span>
+                    <span><b id="type-time">0.0s</b></span>
+                  </div>
                 </div>
               </div>
             </article>
 
-            <!-- 06: 随手小工具箱 -->
-            <article class="widget-card sheen-card">
+            <!-- 06 工具 -->
+            <article class="widget-card">
               <div class="win-bar">
                 <div class="win-left">
-                  <span class="win-idx">[06]</span>
-                  <span class="win-title">随手工具</span>
+                  <span class="win-idx">06</span>
+                  <span class="win-title">工具</span>
                 </div>
                 <div class="win-actions">
                   <button type="button" class="mini-btn active" data-tool-tab="pw">密码</button>
@@ -388,49 +285,40 @@
                 </div>
               </div>
               <div class="widget-body">
-                <!-- 密码生成 -->
                 <div class="tool-panel active" data-tool-panel="pw">
-                  <div class="pw-output">
-                    <span id="pw-text" style="overflow:hidden;text-overflow:ellipsis;">点击生成</span>
+                  <div class="out-row">
+                    <span id="pw-text"></span>
                     <button id="pw-copy" type="button" class="mini-btn">复制</button>
                   </div>
-                  <div class="pw-row">
-                    <span>长度：<b id="pw-len-val" class="mono">16</b></span>
-                    <input id="pw-len" type="range" min="8" max="32" value="16" aria-label="密码长度" />
+                  <div class="ctrl-row">
+                    <span class="mono" id="pw-len-val">16</span>
+                    <input id="pw-len" type="range" min="8" max="32" value="16" aria-label="长度" />
                   </div>
-                  <div class="pw-row">
+                  <div class="ctrl-row">
                     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-                      <input id="pw-sym" type="checkbox" checked /> 包含特殊符号
+                      <input id="pw-sym" type="checkbox" checked /> 符号
                     </label>
-                    <button id="pw-gen" type="button" class="mini-btn active">重新生成</button>
+                    <button id="pw-gen" type="button" class="mini-btn">生成</button>
                   </div>
                 </div>
 
-                <!-- 时间戳互转 -->
                 <div class="tool-panel" data-tool-panel="ts">
-                  <div class="ts-live">
-                    <button type="button" class="ts-chip" id="ts-sec-btn">
-                      <small>Unix 秒（点复制）</small>
-                      <span id="ts-sec">0</span>
-                    </button>
-                    <button type="button" class="ts-chip" id="ts-ms-btn">
-                      <small>毫秒（点复制）</small>
-                      <span id="ts-ms">0</span>
-                    </button>
+                  <div class="ts-grid">
+                    <button type="button" class="ts-btn" id="ts-sec-btn"><small>秒</small><span id="ts-sec">0</span></button>
+                    <button type="button" class="ts-btn" id="ts-ms-btn"><small>毫秒</small><span id="ts-ms">0</span></button>
                   </div>
-                  <input id="ts-input" class="small-input" type="text" placeholder="输入时间戳或日期如 2026-12-06 20:00" aria-label="时间戳输入" />
-                  <div id="ts-out" class="tool-result">输入即可自动互转</div>
+                  <input id="ts-input" class="field" type="text" placeholder="时间戳 / YYYY-MM-DD" aria-label="时间戳" />
+                  <div class="out-row" style="color:var(--green);font-size:11.5px;"><span id="ts-out">—</span></div>
                 </div>
 
-                <!-- Base64 编解码 -->
                 <div class="tool-panel" data-tool-panel="b64">
-                  <input id="b64-input" class="small-input" type="text" placeholder="输入文本或 Base64（支持中文）" aria-label="Base64 输入" />
-                  <div style="display:flex;gap:6px;">
-                    <button id="b64-enc" type="button" class="mini-btn" style="flex:1;justify-content:center;">编码 →</button>
-                    <button id="b64-dec" type="button" class="mini-btn" style="flex:1;justify-content:center;">← 解码</button>
+                  <input id="b64-input" class="field" type="text" placeholder="UTF-8 / Base64" aria-label="Base64" />
+                  <div style="display:flex;gap:5px;">
+                    <button id="b64-enc" type="button" class="mini-btn" style="flex:1">编码</button>
+                    <button id="b64-dec" type="button" class="mini-btn" style="flex:1">解码</button>
                     <button id="b64-copy" type="button" class="mini-btn">复制</button>
                   </div>
-                  <div id="b64-out" class="tool-result">结果会显示在这里</div>
+                  <div class="out-row" style="color:var(--green);font-size:11.5px;"><span id="b64-out">—</span></div>
                 </div>
               </div>
             </article>
@@ -438,131 +326,88 @@
         </div>
       </section>
 
-      <!-- 技术栈目录 -->
+      <!-- 技术栈 -->
       <section id="stack" class="section">
         <div class="container">
           <div class="section-head">
-            <h2 class="section-title"><code>ls ~/skills</code> 常用技术栈</h2>
-            <div class="filter-bar" role="group" aria-label="技术栈筛选">
+            <h2 class="section-title">技术栈</h2>
+            <div class="filter-bar">
               <button class="filter-btn active" type="button" data-filter="all">全部</button>
               <button class="filter-btn" type="button" data-filter="backend">后端</button>
               <button class="filter-btn" type="button" data-filter="frontend">前端</button>
-              <button class="filter-btn" type="button" data-filter="desktop">桌面端</button>
+              <button class="filter-btn" type="button" data-filter="desktop">客户端</button>
               <button class="filter-btn" type="button" data-filter="ops">工具</button>
             </div>
           </div>
 
           <div class="stack-grid">
-            <div class="stack-card sheen-card" data-cat="backend" style="--s-c: var(--accent)">
-              <div class="stack-perm"><span>drwxr-xr-x</span><span class="stack-led"></span></div>
-              <h3 class="stack-title">后端与数据/</h3>
+            <div class="stack-card" data-cat="backend" style="--s-c: var(--accent)">
+              <div class="stack-head"><span class="stack-dot"></span>后端</div>
               <div class="chip-wrap">
-                <button type="button" class="chip-btn">Go</button>
-                <button type="button" class="chip-btn">Python</button>
-                <button type="button" class="chip-btn">Rust</button>
-                <button type="button" class="chip-btn">MySQL</button>
-                <button type="button" class="chip-btn">Redis</button>
-                <button type="button" class="chip-btn">Kafka</button>
-                <button type="button" class="chip-btn">REST API</button>
-                <button type="button" class="chip-btn">权限 / 2FA</button>
+                <span class="chip">Go</span>
+                <span class="chip">Python</span>
+                <span class="chip">Rust</span>
+                <span class="chip">MySQL</span>
+                <span class="chip">Redis</span>
+                <span class="chip">Kafka</span>
+                <span class="chip">REST API</span>
+                <span class="chip">RBAC / 2FA</span>
               </div>
             </div>
-
-            <div class="stack-card sheen-card" data-cat="frontend" style="--s-c: var(--accent-2)">
-              <div class="stack-perm"><span>drwxr-xr-x</span><span class="stack-led"></span></div>
-              <h3 class="stack-title">前端页面/</h3>
+            <div class="stack-card" data-cat="frontend" style="--s-c: var(--accent-2)">
+              <div class="stack-head"><span class="stack-dot"></span>前端</div>
               <div class="chip-wrap">
-                <button type="button" class="chip-btn">TypeScript</button>
-                <button type="button" class="chip-btn">Vue 3</button>
-                <button type="button" class="chip-btn">Nuxt</button>
-                <button type="button" class="chip-btn">Vite</button>
-                <button type="button" class="chip-btn">Ant Design Vue</button>
-                <button type="button" class="chip-btn">HTML / CSS</button>
+                <span class="chip">TypeScript</span>
+                <span class="chip">Vue 3</span>
+                <span class="chip">Nuxt</span>
+                <span class="chip">Vite</span>
+                <span class="chip">Ant Design Vue</span>
+                <span class="chip">HTML / CSS</span>
               </div>
             </div>
-
-            <div class="stack-card sheen-card" data-cat="desktop" style="--s-c: var(--green)">
-              <div class="stack-perm"><span>drwxr-xr-x</span><span class="stack-led"></span></div>
-              <h3 class="stack-title">桌面与客户端/</h3>
+            <div class="stack-card" data-cat="desktop" style="--s-c: var(--green)">
+              <div class="stack-head"><span class="stack-dot"></span>客户端</div>
               <div class="chip-wrap">
-                <button type="button" class="chip-btn">Tauri</button>
-                <button type="button" class="chip-btn">C#</button>
-                <button type="button" class="chip-btn">VB.NET</button>
-                <button type="button" class="chip-btn">.NET / WPF</button>
-                <button type="button" class="chip-btn">Java / Fabric</button>
-                <button type="button" class="chip-btn">OTA 更新</button>
+                <span class="chip">Tauri</span>
+                <span class="chip">C#</span>
+                <span class="chip">VB.NET</span>
+                <span class="chip">.NET / WPF</span>
+                <span class="chip">Java / Fabric</span>
+                <span class="chip">OTA</span>
               </div>
             </div>
-
-            <div class="stack-card sheen-card" data-cat="ops" style="--s-c: var(--purple)">
-              <div class="stack-perm"><span>drwxr-xr-x</span><span class="stack-led"></span></div>
-              <h3 class="stack-title">部署与工具/</h3>
+            <div class="stack-card" data-cat="ops" style="--s-c: var(--purple)">
+              <div class="stack-head"><span class="stack-dot"></span>工具</div>
               <div class="chip-wrap">
-                <button type="button" class="chip-btn">Docker</button>
-                <button type="button" class="chip-btn">Nginx</button>
-                <button type="button" class="chip-btn">Linux</button>
-                <button type="button" class="chip-btn">GitHub Actions</button>
-                <button type="button" class="chip-btn">1Panel</button>
-                <button type="button" class="chip-btn">AI 编程</button>
+                <span class="chip">Docker</span>
+                <span class="chip">Nginx</span>
+                <span class="chip">Linux</span>
+                <span class="chip">GitHub Actions</span>
+                <span class="chip">1Panel</span>
+                <span class="chip">AI 工具链</span>
               </div>
-            </div>
-          </div>
-
-          <div id="skill-note" class="skill-note" aria-live="polite">
-            <span id="skill-note-tag" class="skill-note-tag">cat</span>
-            <span id="skill-note-text">点上面任意一个标签，看看平时主要拿它做什么。</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 联系我 -->
-      <section id="contact" class="section">
-        <div class="container">
-          <div class="contact-card sheen-card">
-            <div>
-              <h2>欢迎联系交流</h2>
-              <p>有技术问题、好玩的点子或者合作想法，直接发邮件或去 GitHub 找我就行。</p>
-            </div>
-            <div class="contact-actions">
-              <a href="mailto:johnson@eoait.com" class="btn btn-primary">发邮件</a>
-              <button type="button" class="btn btn-secondary" data-copy-email>复制 johnson@eoait.com</button>
-              <a
-                href="https://github.com/johnson-0908?tab=repositories"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-secondary"
-              >
-                全部仓库 ↗
-              </a>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Vim / Tmux 风格状态底栏 -->
-    <footer class="tmux-footer">
-      <div class="container">
-        <div class="tmux-bar">
-          <div class="tmux-seg">
-            <span class="tmux-pill">NORMAL</span>
-            <span class="tmux-mid">广东 · 深圳</span>
-          </div>
-          <span class="tmux-mid hide-sm">Ctrl+K 命令面板 · T 切配色 · M 代码雨 · ↑↑↓↓←→←→BA 彩蛋</span>
-          <div class="tmux-seg">
-            <span class="tmux-mid">@johnson-0908</span>
-            <span class="tmux-pill green">UTF-8</span>
-          </div>
+    <footer class="site-footer">
+      <div class="container foot-inner">
+        <span>深圳 · UTC+8</span>
+        <div class="foot-links">
+          <button type="button" data-copy-email>johnson@eoait.com</button>
+          <a href="https://github.com/johnson-0908" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span><kbd class="kbd">⌘K</kbd> <kbd class="kbd">T</kbd> <kbd class="kbd">M</kbd></span>
         </div>
       </div>
     </footer>
 
-    <!-- Ctrl+K 命令面板 -->
-    <div id="cmd-backdrop" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="快捷命令面板">
+    <div id="cmd-backdrop" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="命令面板">
       <div class="cmd-modal">
-        <div class="cmd-search-row">
+        <div class="cmd-top">
           <span>&gt;</span>
-          <input id="cmd-input" type="text" placeholder="搜索命令或功能，例如：贪吃蛇、代码雨、配色、邮箱..." autocomplete="off" />
+          <input id="cmd-input" type="text" placeholder="搜索..." autocomplete="off" />
           <kbd class="kbd">ESC</kbd>
         </div>
         <div id="cmd-list" class="cmd-list"></div>
