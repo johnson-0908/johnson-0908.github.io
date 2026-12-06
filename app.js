@@ -1,11 +1,11 @@
 (() => {
   const EMAIL = "johnson@eoait.com";
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let contribData = null;
   let activeYear = "2026";
 
-  /* 深浅主题 */
   function setTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("jj_theme_v5", theme);
@@ -17,7 +17,6 @@
     setTheme(cur === "light" ? "dark" : "light");
   }
 
-  /* 静默点击复制邮箱 */
   function bindCopyButtons() {
     document.querySelectorAll("[data-copy-email]").forEach((btn) => {
       const origin = btn.textContent;
@@ -34,14 +33,14 @@
           try { document.execCommand("copy"); } catch {}
           document.body.removeChild(area);
         }
-        btn.textContent = "已复制";
+        btn.textContent = "Copied";
         clearTimeout(timer);
         timer = setTimeout(() => { btn.textContent = origin; }, 1600);
       });
     });
   }
 
-  /* 极淡边缘枝条画布（画完即停，仅呈现在两侧宽屏留白区） */
+  /* Subtle monochrome edge branches (stops automatically once drawn) */
   let plumRaf = 0;
   function drawPlum() {
     cancelAnimationFrame(plumRaf);
@@ -108,7 +107,6 @@
     plumRaf = requestAnimationFrame(frame);
   }
 
-  /* 渲染指定年份的热力图 + 月份标签 + 12 个月分布条 */
   function renderYear(year) {
     if (!contribData || !contribData.years || !contribData.years[year]) return;
     activeYear = year;
@@ -121,7 +119,6 @@
     const info = document.getElementById("hm-info");
     if (!grid) return;
 
-    // 统计与月度聚合
     let active = 0, best = 0, cur = 0;
     const monthly = new Array(12).fill(0);
     const seenM = new Set();
@@ -137,7 +134,7 @@
         if (!seenM.has(ym) && cIdx - lastCol >= 3) {
           seenM.add(ym);
           lastCol = cIdx;
-          mLabels.push({ pct: (cIdx / weeks.length) * 100, text: `${Number(ym.slice(5, 7))}月` });
+          mLabels.push({ pct: (cIdx / weeks.length) * 100, text: MONTHS[Number(ym.slice(5, 7)) - 1] });
         }
       }
 
@@ -158,7 +155,9 @@
         cell.className = "hm-cell";
         cell.dataset.l = String(lvl);
         cell.addEventListener("pointerenter", () => {
-          if (info) info.textContent = count > 0 ? `${date} · ${count} 次贡献` : `${date} · 无贡献`;
+          if (!info) return;
+          const unit = count === 1 ? "contribution" : "contributions";
+          info.textContent = count > 0 ? `${date} · ${count} ${unit}` : `${date} · No contributions`;
         });
         col.appendChild(cell);
       });
@@ -176,8 +175,9 @@
 
     const total = typeof yData.total === "number" ? yData.total : 0;
     const hasPrivate = Boolean(yData.hasPrivate);
-    const scopeText = hasPrivate ? `${year} 年度贡献` : `${year} 公开贡献`;
-    const defaultInfo = best > 0 ? `${year} 年度记录 · 最长连续 ${best} 天` : `${year} 年度无公开贡献记录`;
+    const scopeText = hasPrivate ? `${year} contributions` : `${year} public contributions`;
+    const streakText = best === 1 ? "1 day" : `${best} days`;
+    const defaultInfo = best > 0 ? `${year} overview · Longest streak ${streakText}` : `No public contributions in ${year}`;
 
     if (info) info.textContent = defaultInfo;
     grid.onpointerleave = () => { if (info) info.textContent = defaultInfo; };
@@ -192,17 +192,16 @@
       document.getElementById("fig-repos").textContent = String(contribData.pubRepos);
     }
 
-    // 12 个月紧凑进度条
     if (mBars) {
       const maxM = Math.max(...monthly, 1);
       mBars.innerHTML = monthly
         .map((val, i) => {
           const pct = val > 0 ? Math.max(8, Math.round((val / maxM) * 100)) : 0;
           const peak = val > 0 && val === maxM ? " peak" : "";
-          const mStr = String(i + 1).padStart(2, "0");
+          const mLabel = MONTHS[i];
           return (
-            `<div class="mbar-item" title="${year}-${mStr}: ${val} 次">` +
-              `<div class="mbar-top"><span>${mStr}</span><b>${val > 0 ? val : ""}</b></div>` +
+            `<div class="mbar-item" title="${mLabel} ${year}: ${val}">` +
+              `<div class="mbar-top"><span>${mLabel}</span><b>${val > 0 ? val : ""}</b></div>` +
               `<div class="mbar-track"><div class="mbar-fill${peak}" style="width:${pct}%"></div></div>` +
             `</div>`
           );
@@ -218,7 +217,6 @@
   function initActivity() {
     const hmBox = document.getElementById("hm-box");
 
-    // 绿 / 灰热力图配色切换
     document.querySelectorAll("[data-palette]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.palette;
@@ -227,14 +225,13 @@
       });
     });
 
-    // 年份切换
     document.querySelectorAll("[data-year]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.dataset.year) renderYear(btn.dataset.year);
       });
     });
 
-    fetch("./contrib.json?v=6")
+    fetch("./contrib.json?v=7")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
@@ -244,7 +241,6 @@
       .catch(() => {});
   }
 
-  /* 技术栈：全部 / 仅看主力 */
   function initStackFilter() {
     const card = document.getElementById("stack-card");
     const btns = document.querySelectorAll("[data-stack-mode]");
