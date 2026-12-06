@@ -1,9 +1,11 @@
 (() => {
   const EMAIL = "johnson@eoait.com";
-  const GITHUB_USER = "johnson-0908";
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 主题切换 */
+  let contribData = null;
+  let activeYear = "2026";
+
+  /* 深浅主题 */
   function setTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("jj_theme_v5", theme);
@@ -15,7 +17,7 @@
     setTheme(cur === "light" ? "dark" : "light");
   }
 
-  /* 静默点击复制（原地文字轻切换，无弹窗打扰） */
+  /* 静默点击复制邮箱 */
   function bindCopyButtons() {
     document.querySelectorAll("[data-copy-email]").forEach((btn) => {
       const origin = btn.textContent;
@@ -39,12 +41,12 @@
     });
   }
 
-  /* 极淡边缘枝条画布（灵感来自经典开源作者主页，绘制完成后自动停止，不占 CPU） */
+  /* 极淡边缘枝条画布（画完即停，仅呈现在两侧宽屏留白区） */
   let plumRaf = 0;
   function drawPlum() {
     cancelAnimationFrame(plumRaf);
     const canvas = document.getElementById("plum-canvas");
-    if (!canvas || reduced || window.innerWidth < 900) return;
+    if (!canvas || reduced || window.innerWidth < 960) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -60,42 +62,37 @@
     ctx.strokeStyle = stroke;
     ctx.lineWidth = 0.85;
 
-    const r15 = Math.PI / 12;
-    const len = 6;
+    const spread = Math.PI / 10;
+    const baseLen = 10;
     let queue = [];
-    let stepsCount = 0;
-    const MAX_STEPS = 420;
+    let steps = 0;
+    const MAX_STEPS = 560;
 
     const step = (x, y, rad, depth) => {
-      if (stepsCount >= MAX_STEPS) return;
-      const length = Math.random() * len + 2;
-      const nx = x + length * Math.cos(rad);
-      const ny = y + length * Math.sin(rad);
+      if (steps >= MAX_STEPS) return;
+      const len = Math.random() * baseLen + 2.5;
+      const nx = x + len * Math.cos(rad);
+      const ny = y + len * Math.sin(rad);
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(nx, ny);
       ctx.stroke();
-      stepsCount++;
+      steps++;
 
       if (nx < -60 || nx > w + 60 || ny < -60 || ny > h + 60) return;
-      const rate = depth < 4 ? 0.85 : 0.48;
-      if (Math.random() < rate) {
-        queue.push(() => step(nx, ny, rad + Math.random() * r15, depth + 1));
-      }
-      if (Math.random() < rate) {
-        queue.push(() => step(nx, ny, rad - Math.random() * r15, depth + 1));
-      }
+      const rate = depth < 4 ? 0.86 : 0.48;
+      if (Math.random() < rate) queue.push(() => step(nx, ny, rad + Math.random() * spread, depth + 1));
+      if (Math.random() < rate) queue.push(() => step(nx, ny, rad - Math.random() * spread, depth + 1));
     };
 
-    // 仅从左右边缘生长，保持中间阅读区安静留白
     queue = [
-      () => step(0, h * (0.18 + Math.random() * 0.25), 0.15, 0),
-      () => step(w, h * (0.42 + Math.random() * 0.3), Math.PI - 0.15, 0),
+      () => step(0, h * (0.16 + Math.random() * 0.24), 0.14, 0),
+      () => step(w, h * (0.44 + Math.random() * 0.28), Math.PI - 0.14, 0),
     ];
 
     let last = 0;
     const frame = (ts) => {
-      if (ts - last > 38) {
+      if (ts - last > 34) {
         last = ts;
         const batch = queue;
         queue = [];
@@ -104,76 +101,160 @@
           else batch[i]();
         }
       }
-      if (queue.length > 0 && stepsCount < MAX_STEPS) {
+      if (queue.length > 0 && steps < MAX_STEPS) {
         plumRaf = requestAnimationFrame(frame);
       }
     };
     plumRaf = requestAnimationFrame(frame);
   }
 
-  /* 渲染真实 53 周单色提交热力图 */
-  function initHeatmap() {
+  /* 渲染指定年份的热力图 + 月份标签 + 12 个月分布条 */
+  function renderYear(year) {
+    if (!contribData || !contribData.years || !contribData.years[year]) return;
+    activeYear = year;
+    const yData = contribData.years[year];
+    const weeks = yData.weeks || [];
+
     const grid = document.getElementById("hm-grid");
+    const monthsRow = document.getElementById("hm-months");
+    const mBars = document.getElementById("month-bars");
     const info = document.getElementById("hm-info");
     if (!grid) return;
 
-    fetch("./contrib.json")
+    // 统计与月度聚合
+    let active = 0, best = 0, cur = 0;
+    const monthly = new Array(12).fill(0);
+    const seenM = new Set();
+    const mLabels = [];
+    let lastCol = -10;
+
+    grid.style.gridTemplateColumns = `repeat(${weeks.length || 53}, minmax(0, 1fr))`;
+    const frag = document.createDocumentFragment();
+
+    weeks.forEach((week, cIdx) => {
+      if (week.length && week[0][0].startsWith(`${year}-`)) {
+        const ym = week[0][0].slice(0, 7);
+        if (!seenM.has(ym) && cIdx - lastCol >= 3) {
+          seenM.add(ym);
+          lastCol = cIdx;
+          mLabels.push({ pct: (cIdx / weeks.length) * 100, text: `${Number(ym.slice(5, 7))}月` });
+        }
+      }
+
+      const col = document.createElement("div");
+      col.className = "hm-col";
+      week.forEach(([date, count, lvl]) => {
+        if (count > 0) {
+          active++;
+          cur++;
+          if (cur > best) best = cur;
+        } else {
+          cur = 0;
+        }
+        if (date.startsWith(`${year}-`)) {
+          monthly[Number(date.slice(5, 7)) - 1] += count;
+        }
+        const cell = document.createElement("div");
+        cell.className = "hm-cell";
+        cell.dataset.l = String(lvl);
+        cell.addEventListener("pointerenter", () => {
+          if (info) info.textContent = count > 0 ? `${date} · ${count} 次贡献` : `${date} · 无贡献`;
+        });
+        col.appendChild(cell);
+      });
+      frag.appendChild(col);
+    });
+
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+
+    if (monthsRow) {
+      monthsRow.innerHTML = mLabels
+        .map((m) => `<span style="left:${m.pct.toFixed(2)}%">${m.text}</span>`)
+        .join("");
+    }
+
+    const total = typeof yData.total === "number" ? yData.total : 0;
+    const hasPrivate = Boolean(yData.hasPrivate);
+    const scopeText = hasPrivate ? `${year} 年度贡献` : `${year} 公开贡献`;
+    const defaultInfo = best > 0 ? `${year} 年度记录 · 最长连续 ${best} 天` : `${year} 年度无公开贡献记录`;
+
+    if (info) info.textContent = defaultInfo;
+    grid.onpointerleave = () => { if (info) info.textContent = defaultInfo; };
+
+    document.getElementById("fig-total").textContent = total.toLocaleString("en-US");
+    document.getElementById("fig-total-lbl").textContent = scopeText;
+    document.getElementById("fig-days").textContent = String(active);
+    if (typeof contribData.releases === "number") {
+      document.getElementById("fig-releases").textContent = String(contribData.releases);
+    }
+    if (typeof contribData.pubRepos === "number") {
+      document.getElementById("fig-repos").textContent = String(contribData.pubRepos);
+    }
+
+    // 12 个月紧凑进度条
+    if (mBars) {
+      const maxM = Math.max(...monthly, 1);
+      mBars.innerHTML = monthly
+        .map((val, i) => {
+          const pct = val > 0 ? Math.max(8, Math.round((val / maxM) * 100)) : 0;
+          const peak = val > 0 && val === maxM ? " peak" : "";
+          const mStr = String(i + 1).padStart(2, "0");
+          return (
+            `<div class="mbar-item" title="${year}-${mStr}: ${val} 次">` +
+              `<div class="mbar-top"><span>${mStr}</span><b>${val > 0 ? val : ""}</b></div>` +
+              `<div class="mbar-track"><div class="mbar-fill${peak}" style="width:${pct}%"></div></div>` +
+            `</div>`
+          );
+        })
+        .join("");
+    }
+
+    document.querySelectorAll("[data-year]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.year === year);
+    });
+  }
+
+  function initActivity() {
+    const hmBox = document.getElementById("hm-box");
+
+    // 绿 / 灰热力图配色切换
+    document.querySelectorAll("[data-palette]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.palette;
+        hmBox?.classList.toggle("mono-mode", mode === "mono");
+        document.querySelectorAll("[data-palette]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // 年份切换
+    document.querySelectorAll("[data-year]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.year) renderYear(btn.dataset.year);
+      });
+    });
+
+    fetch("./contrib.json?v=6")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!data || !Array.isArray(data.weeks)) return;
-        let active = 0, best = 0, cur = 0;
-        const frag = document.createDocumentFragment();
-
-        data.weeks.forEach((week) => {
-          const col = document.createElement("div");
-          col.className = "hm-col";
-          week.forEach(([date, count, lvl]) => {
-            if (count > 0) { active++; cur++; best = Math.max(best, cur); } else { cur = 0; }
-            const cell = document.createElement("div");
-            cell.className = "hm-cell";
-            cell.dataset.l = String(lvl);
-            cell.addEventListener("pointerenter", () => {
-              if (info) info.textContent = count > 0 ? `${date} · ${count} 次提交` : `${date} · 无提交`;
-            });
-            col.appendChild(cell);
-          });
-          frag.appendChild(col);
-        });
-
-        const defaultText = `近 52 周提交记录 · 最长连续 ${best} 天`;
-        grid.innerHTML = "";
-        grid.appendChild(frag);
-        grid.addEventListener("pointerleave", () => { if (info) info.textContent = defaultText; });
-        if (info) info.textContent = defaultText;
-
-        if (typeof data.total === "number") document.getElementById("fig-total").textContent = String(data.total);
-        document.getElementById("fig-days").textContent = String(active);
-        if (typeof data.releases === "number") document.getElementById("fig-releases").textContent = String(data.releases);
-        if (typeof data.pubRepos === "number") document.getElementById("fig-repos").textContent = String(data.pubRepos);
+        if (!data) return;
+        contribData = data;
+        renderYear(activeYear);
       })
       .catch(() => {});
   }
 
-  /* 同步公开仓库数 */
-  async function syncRepoCount() {
-    const key = "jj_gh_repos_v5";
-    const apply = (n) => {
-      if (typeof n === "number" && n > 0) {
-        const el = document.getElementById("fig-repos");
-        if (el) el.textContent = String(n);
-      }
-    };
-    try {
-      const c = JSON.parse(localStorage.getItem(key) || "null");
-      if (c && Date.now() - c.ts < 1800000) { apply(c.n); return; }
-    } catch {}
-    try {
-      const r = await fetch(`https://api.github.com/users/${GITHUB_USER}`);
-      if (!r.ok) return;
-      const d = await r.json();
-      apply(d.public_repos);
-      try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), n: d.public_repos })); } catch {}
-    } catch {}
+  /* 技术栈：全部 / 仅看主力 */
+  function initStackFilter() {
+    const card = document.getElementById("stack-card");
+    const btns = document.querySelectorAll("[data-stack-mode]");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const coreOnly = btn.dataset.stackMode === "core";
+        card?.classList.toggle("core-only", coreOnly);
+        btns.forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -186,8 +267,8 @@
     });
 
     bindCopyButtons();
-    initHeatmap();
-    syncRepoCount();
+    initActivity();
+    initStackFilter();
     drawPlum();
 
     let resizeTimer = null;
