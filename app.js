@@ -231,7 +231,7 @@
       });
     });
 
-    fetch("./contrib.json?v=7")
+    fetch("./contrib.json?v=8")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
